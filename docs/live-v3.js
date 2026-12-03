@@ -369,12 +369,12 @@ if(typeof document!=='undefined')(()=>{
     const field=(i,h,key,title,type,attrs='')=>`<label>${title}<input type="${type}" data-idx="${i}" data-field="${key}" value="${E(h[key])}" ${attrs}></label>`;
     if(kind==='loans')planViews.clear();
     box.innerHTML=holdings[kind].length?holdings[kind].map((h,i)=>kind==='loans'&&h.mode==='overdraft'?overdraftCard(h,i,field):kind==='loans'&&h.mode==='contract'?contractCard(h,i,field):`<article class="rp3-holding"><div class="rp3-holdinghead"><div><b>${label[kind]} ${i+1}</b> <span class="minor" id="rp3-${kind}-${i}-status">입력 확인</span></div><button type="button" class="btn" data-delete="${i}" aria-label="${label[kind]} ${i+1} 삭제">삭제</button></div>${kind==='loans'?`<div class="rp38-hint">기존 잔액 입력 방식 · 상환 자동계산 없음 <button type="button" class="btn" data-convert="${i}">약정정보 방식으로 변경</button></div>`:''}<div class="rp3-fields">${field(i,h,'name',kind==='loans'?'대출명 / 금융기관':'상품명 / 금융기관','text','maxlength="100"')}${field(i,h,'amount',kind==='loans'?'현재 남은 원금 (원)':'보유 원금 (원)','number','min="0" max="1000000000000" step="1"')}${field(i,h,'rate','실제 연 약정금리 (%)','number','min="0" max="100" step="0.001"')}${field(i,h,'start',kind==='loans'?'이자 계산 기준일':'가입일','datetime-local')}${kind==='irp'?field(i,h,'end','만기일','datetime-local'):''}</div><div class="rp3-holdingfoot"><b id="rp3-${kind}-${i}-total">—</b><span id="rp3-${kind}-${i}-speed">—</span></div></article>`).join(''):`<div class="rp3-empty">등록한 ${label[kind]}이 없습니다. 위 등록 버튼을 눌러 실제 보유 상품을 추가하세요.</div>`;
-    box.oninput=e=>{const k=e.target.dataset.field,i=Number(e.target.dataset.idx),h=holdings[kind][i];if(!h||!(kind==='loans'?loanFields:['name','amount','rate','start','end']).includes(k))return;h[k]=e.target.value;if(kind==='loans'&&k==='start'){for(const suffix of ['eventDate','prepayDate']){const d=$3(`rp3-loans-${i}-${suffix}`);if(d)d.min=h.start;}}save(kind);tick();if(kind==='loans'&&h.mode==='contract'&&box.querySelector(`details[data-schedule="${i}"]`)?.open)renderSchedule(i,RP3.loanMetric(h,Date.now(),Date.now()));};
+    box.oninput=e=>{const k=e.target.dataset.field,i=Number(e.target.dataset.idx),h=holdings[kind][i];if(!h||!(kind==='loans'?loanFields:['name','amount','rate','start','end']).includes(k))return;h[k]=RWNumbers.raw(e.target);if(kind==='loans'&&k==='start'){for(const suffix of ['eventDate','prepayDate']){const d=$3(`rp3-loans-${i}-${suffix}`);if(d)d.min=h.start;}}save(kind);tick();if(kind==='loans'&&h.mode==='contract'&&box.querySelector(`details[data-schedule="${i}"]`)?.open)renderSchedule(i,RP3.loanMetric(h,Date.now(),Date.now()));};
     box.onclick=e=>{const addPre=e.target.closest('[data-prepay-add]'),removePre=e.target.closest('[data-prepay-remove]');
       const addOD=e.target.closest('[data-od-add]'),removeOD=e.target.closest('[data-od-remove]');
       if(kind==='loans'&&addOD){
         const i=Number(addOD.dataset.odAdd),h=holdings.loans[i];if(h?.mode!=='overdraft')return;
-        const prefix=`rp3-loans-${i}-`,date=$3(prefix+'eventDate').value,amount=Number($3(prefix+'eventAmount').value),type=$3(prefix+'eventKind').value;
+        const prefix=`rp3-loans-${i}-`,date=$3(prefix+'eventDate').value,amount=Number(RWNumbers.raw($3(prefix+'eventAmount'))),type=$3(prefix+'eventKind').value;
         if(!date||date>RP3.dateText(new Date())||!Number.isInteger(amount)||amount<=0){alert('\uC624\uB298 \uC774\uC804 \uB610\uB294 \uC624\uB298\uC758 \uAC70\uB798\uC77C\uACFC \uC591\uC218 \uAE08\uC561\uC744 \uC785\uB825\uD558\uC138\uC694.');return;}
         const next=[...(h.transactions||[]),{date,kind:type,amount}].sort((a,b)=>a.date.localeCompare(b.date));
         if(!RP3.overdraftPlan({...h,transactions:next})){alert('\uD55C\uB3C4\uC640 \uC0AC\uC6A9\uC794\uC561, \uAE30\uC900\uC77C \uB610\uB294 \uAC70\uB798 \uAE08\uC561\uC744 \uD655\uC778\uD558\uC138\uC694. \uC0AC\uC6A9\uC794\uC561\uC740 0\uC6D0 \uC774\uC0C1, \uB300\uCD9C \uD55C\uB3C4 \uC774\uD558\uC5EC\uC57C \uD569\uB2C8\uB2E4.');return;}
@@ -389,7 +389,7 @@ if(typeof document!=='undefined')(()=>{
       }
       if(kind==='loans'&&addPre){
         const i=Number(addPre.dataset.prepayAdd),h=holdings.loans[i];if(!h)return;
-        const prefix=`rp3-loans-${i}-`,date=$3(prefix+'prepayDate').value,amount=$3(prefix+'prepayAmount').value,mode=$3(prefix+'prepayMode').value;
+        const prefix=`rp3-loans-${i}-`,date=$3(prefix+'prepayDate').value,amount=RWNumbers.raw($3(prefix+'prepayAmount')),mode=$3(prefix+'prepayMode').value;
         if(!date||date>RP3.dateText(new Date())||!Number.isInteger(Number(amount))||Number(amount)<=0){alert('오늘 이전 또는 오늘의 실제 상환일과 원금 금액을 입력하세요.');return;}
         const next=[...(h.prepayments||[]),{date,amount:Number(amount),mode}].sort((a,b)=>a.date.localeCompare(b.date));
         if(!RP3.buildPlan({...h,prepayments:next})){alert('등록할 수 없습니다. 최초 계약정보, 상환일, 당시 잔액보다 작은 원금, 상환 방식 또는 기존 잔액 보정값을 확인하세요.');return;}
@@ -461,7 +461,7 @@ if(typeof document!=='undefined')(()=>{
     if(typeof window!=="undefined")window.RWFinancial={assets:rwRealAssets,debt,netInterest:rwRealEarned-loanAccrued,irpAssets:rwIrpAssets,irpEarned:rwIrpEarned,irpCount:rwIrpCount,invalid,demos,count:rwRealCount+loanCount};
     return {debt,loanSpeed,weightedRates};
   }
-  function compare(){const r=RP3.refinance($3('rp3RefBalance').value,$3('rp3RefOld').value,$3('rp3RefNew').value);for(const [id,k] of [['rp3RefDay','day'],['rp3RefMonth','month'],['rp3RefYear','annual']]){set(id,r?money(r[k],0,true):'—');$3(id).classList.toggle('rp3-loss',!!r&&r[k]<0);}}
+  function compare(){const r=RP3.refinance(RWNumbers.raw($3('rp3RefBalance')),RWNumbers.raw($3('rp3RefOld')),RWNumbers.raw($3('rp3RefNew')));for(const [id,k] of [['rp3RefDay','day'],['rp3RefMonth','month'],['rp3RefYear','annual']]){set(id,r?money(r[k],0,true):'—');$3(id).classList.toggle('rp3-loss',!!r&&r[k]<0);}}
   function backupData(){return {regular:[...rpHold.deposit,...rpHold.saving],dc:rpHold.dc,irp:holdings.irp,loans:holdings.loans,favorites:[...favorites],dark:document.body.classList.contains('dark'),extraTheme:(()=>{try{return localStorage.getItem(keys.extraTheme)==='dark'?'dark':'light'}catch{return 'light'}})()};}
   function download(){try{const payload={format:'RATEPICK-local-backup',version:1,exported_at:new Date().toISOString(),data:backupData()},blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='RATEPICK-private-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);set('rp3BackupStatus','개인 백업 파일 다운로드를 요청했습니다. 안전한 장소에 보관하세요.');}catch{set('rp3BackupStatus','백업 생성 실패. 브라우저 설정을 확인하세요.');}}
   async function restore(file){if(!file)return;try{
@@ -473,7 +473,7 @@ if(typeof document!=='undefined')(()=>{
   }catch(e){set('rp3BackupStatus','복원 실패: '+String(e.message||'파일 형식 확인'));}finally{$3('rp3File').value='';}}
   $3('rp3AddLoan').onclick=()=>add('loans');if($3('rp39AddOD'))$3('rp39AddOD').onclick=()=>add('loans','overdraft');$3('rp3AddIrp').onclick=()=>add('irp');
   for(const id of ['rp3RefBalance','rp3RefOld','rp3RefNew'])$3(id).oninput=compare;
-  $3('rp3UseDebt').onclick=()=>{const m=tick();$3('rp3RefBalance').value=m.debt;$3('rp3RefOld').value=m.debt?(m.weightedRates/m.debt).toFixed(4):'';compare();};
+  $3('rp3UseDebt').onclick=()=>{const m=tick();RWNumbers.set($3('rp3RefBalance'),m.debt);RWNumbers.set($3('rp3RefOld'),m.debt?(m.weightedRates/m.debt).toFixed(4):'');compare();};
   $3('rp3Export').onclick=download;$3('rp3Import').onclick=()=>$3('rp3File').click();$3('rp3File').onchange=e=>restore(e.target.files?.[0]);
   render('loans');render('irp');tick();compare();setInterval(tick,100);
   if(location.hash==='#rp3Loans'||location.hash==='#rp3Irp')requestAnimationFrame(()=>document.querySelector(location.hash)?.scrollIntoView({block:'start'}));
