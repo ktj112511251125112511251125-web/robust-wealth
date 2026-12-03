@@ -402,7 +402,7 @@ if(typeof document!=='undefined')(()=>{
   function tick(){
     const now=Date.now(), midnight=new Date(now);midnight.setHours(0,0,0,0);const m0=midnight.getTime();
     let total=0,income=0,velocity=0,valid=0,invalid=0,demos=0,irpTotal=0,irpEarned=0,irpSpeed=0,debt=0,expense=0,loanSpeed=0,loanAccrued=0,loanCount=0,contractCount=0,legacyCount=0,overdraftCount=0,nextPayments=0,remainingTotal=0,weightedRates=0;
-    let rwRealAssets=0,rwRealEarned=0,rwRealCount=0;
+    let rwRealAssets=0,rwRealEarned=0,rwRealCount=0,rwIrpAssets=0,rwIrpEarned=0,rwIrpCount=0;
     const periods={deposit:[],saving:[],dc:[],irp:[],contract:[],overdraft:[],legacy:[]};
     // Use existing deposit/saving/DC contractual models; today's amount is accrued difference, not extrapolated speed.
     for(const [kind,items] of Object.entries({...rpHold,irp:holdings.irp})){
@@ -411,7 +411,7 @@ if(typeof document!=='undefined')(()=>{
         if(!m){invalid++;if(kind==='irp'){set(prefix+'status','입력 확인 필요');set(prefix+'total','—');set(prefix+'speed','—');}return;}
         const before=rpMetrics(h,m0),today=Math.max(0,m.earned-(before?.earned||0));
         periods[kind].push(RP3.assetTimeline(m,today));
-        if(!h.demo){rwRealAssets+=m.total;rwRealEarned+=m.earned;rwRealCount++;}
+        if(!h.demo){rwRealAssets+=m.total;rwRealEarned+=m.earned;rwRealCount++;if(kind==='irp'){rwIrpAssets+=m.total;rwIrpEarned+=m.earned;rwIrpCount++;}}
         total+=m.total;income+=today;velocity+=m.velocity;valid++;if(h.demo)demos++;
         if(kind==='irp'){irpTotal+=m.total;irpEarned+=m.earned;irpSpeed+=m.velocity;set(prefix+'status',m.status);set(prefix+'total','예상액 '+money(m.total,4));set(prefix+'speed',money(m.velocity,5,true)+' / 초');}
       });
@@ -458,7 +458,7 @@ if(typeof document!=='undefined')(()=>{
     set('rp3IrpBalance',money(irpTotal));set('rp3IrpEarned',money(irpEarned,4,true));set('rp3IrpDay',money(irpSpeed*RP3.day,2,true));
     set('rp3State',`계산 대상 자산 ${valid}개 · 대출 ${loanCount}개${demos?' · 예시 '+demos+'개 포함':''}${invalid?' · 미완료 '+invalid+'개 제외':''} · 실제 계좌 미연동`);
     set('rp3Clock','PC 시각 '+new Date(now).toLocaleString('ko-KR',{hour12:false}));
-    if(typeof window!=="undefined")window.RWFinancial={assets:rwRealAssets,debt,netInterest:rwRealEarned-loanAccrued,invalid,demos,count:rwRealCount+loanCount};
+    if(typeof window!=="undefined")window.RWFinancial={assets:rwRealAssets,debt,netInterest:rwRealEarned-loanAccrued,irpAssets:rwIrpAssets,irpEarned:rwIrpEarned,irpCount:rwIrpCount,invalid,demos,count:rwRealCount+loanCount};
     return {debt,loanSpeed,weightedRates};
   }
   function compare(){const r=RP3.refinance($3('rp3RefBalance').value,$3('rp3RefOld').value,$3('rp3RefNew').value);for(const [id,k] of [['rp3RefDay','day'],['rp3RefMonth','month'],['rp3RefYear','annual']]){set(id,r?money(r[k],0,true):'—');$3(id).classList.toggle('rp3-loss',!!r&&r[k]<0);}}
