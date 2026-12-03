@@ -417,6 +417,14 @@ if(typeof document!=='undefined')(()=>{
         if(kind==='irp'){irpTotal+=m.total;irpEarned+=m.earned;irpSpeed+=m.velocity;set(prefix+'status',m.status);set(prefix+'total','예상액 '+money(m.total,4));set(prefix+'speed',money(m.velocity,5,true)+' / 초');}
       });
     }
+    // Direct IRP fixed deposits are held by wealth.js; include their interest in this
+    // live display, but leave legacy RWFinancial totals unchanged to prevent double counting.
+    if(typeof window!=="undefined"&&typeof window.RWIrpFixedLive==='function'){
+      for(const m of window.RWIrpFixedLive(now)){
+        if(!m)continue;
+        periods.irp.push(RP3.assetTimeline(m,m.today));total+=m.total;income+=m.today;velocity+=m.velocity;valid++;
+      }
+    }
     const repaymentMetrics=[];
     holdings.loans.forEach((h,i)=>{
       const m=RP3.loanMetric(h,now,m0),prefix=`rp3-loans-${i}-`;repaymentMetrics.push(m);

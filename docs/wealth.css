@@ -50,3 +50,16 @@ input[data-rw-number]{font-variant-numeric:tabular-nums}
 /* v1.9: edit-only folding, leaving live summaries visible. */
 .rw-fold-tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px;margin-left:auto;flex-shrink:0}.rw-fold-tools .btn{white-space:nowrap;font-size:12px}.rw-edit-toggle{font-weight:700;color:var(--brand,#087c75)}.rw-fold-bottom{display:flex;justify-content:flex-end;margin:8px 0 12px}.rw-fold-name{display:block;color:var(--muted,#61748a);font-size:12px;overflow-wrap:anywhere;margin-top:3px}.holding .rw-fold-name{color:#c7e1dc}.rw-fold-bottom[hidden],.rw-fold-tools [hidden],[data-edit-open] > [hidden]{display:none!important}.rw-position-fold .rw-position-done{white-space:nowrap}
 @media(max-width:650px){.rp3-holdinghead{flex-wrap:wrap}.rw-fold-tools{gap:5px}.rw-fold-tools .btn{padding:6px 9px;font-size:11px}}
+
+/* v2.0: direct IRP fixed deposits, compact live figures in the existing palette. */
+.rw-irp-fixed-live{margin-top:10px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:12px;border-radius:10px;background:#f0f6f8;border:1px solid #d9e6e9}.rw-irp-fixed-live>div{min-width:0;padding:5px 8px}.rw-irp-fixed-live small{display:block;font-size:11px;color:var(--muted,#607489);margin-bottom:4px}.rw-irp-fixed-live b{display:block;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;font-size:16px;color:#087e70}.rw-irp-fixed-live p{grid-column:1/-1;margin:2px 8px;color:var(--muted,#607489)}body.dark .rw-irp-fixed-live{background:#173340;border-color:#365563}body.dark .rw-irp-fixed-live b{color:#86e6c7}@media(max-width:650px){.rw-irp-fixed-live{grid-template-columns:repeat(2,minmax(0,1fr));padding:8px}.rw-irp-fixed-live b{font-size:14px}}
+
+/* v2.1: one color per complete amount; the number of commas sets the band. */
+.rw-hero .rw-hero-money[data-rw-band="0"]{color:#b9c9d8}
+.rw-hero .rw-hero-money[data-rw-band="1"]{color:#e7f3f7}
+.rw-hero .rw-hero-money[data-rw-band="2"]{color:#82d9f5}
+.rw-hero .rw-hero-money[data-rw-band="3"]{color:#f5d18a}
+.rw-hero .rw-hero-money[data-rw-negative="true"],.rw-hero .rw-debt-card #rwDebt{color:#ffa0a5}
+.rw-unit-line{font-size:11px;font-weight:650;letter-spacing:.04px;line-height:1.55;margin-top:3px;color:#b4c8d5;font-variant-numeric:tabular-nums}.rw-unit-main{font-size:14px;margin-top:5px;margin-bottom:6px}
+.rw-grid>.rw-assets-card{border-color:#86e6c73d}.rw-grid>.rw-debt-card{border-color:#ffa0a53b;background:#251e2e42}.rw-debt-card small{color:#e2b7be}.rw-debt-card .rw-unit-line{color:#d2aeb9}
+@media(max-width:650px){.rw-unit-line{font-size:10px}.rw-unit-main{font-size:12px}}
