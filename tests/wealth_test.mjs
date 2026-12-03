@@ -54,3 +54,14 @@ test('old IRP fixed value preserved until terms entered, then never added twice'
 test('new fixed IRP with incomplete or reversed dates remains unknown; zero rate valid',()=>{
  const p=C.cleanIrpHolding({id:'new',kind:'fixed',principal:'100000',rate:'0',start:'2026-01-01'});assert.equal(C.irpSummary([p],now).missing,1);assert.equal(C.irpFixedMetric({...p,end:'2025-01-01'},now),null);assert.equal(C.irpSummary([{...p,end:'2025-01-01',value:'100000'}],now).missing,1);const s=C.irpSummary([{...p,end:'2027-01-01'}],now);assert.equal(s.value,100000);assert.equal(s.profit,0);assert.equal(s.rows[0].live.velocity,0);assert.throws(()=>C.cleanIrpHolding({...p,start:'2026-02-30'}));
 });
+
+test('IRP calendar month maturity clamps short months and handles leap years',()=>{
+ for(const [start,n,end] of [['2026-09-01',12,'2027-09-01'],['2026-01-31',1,'2026-02-28'],['2028-01-31',1,'2028-02-29'],['2024-02-29',12,'2025-02-28'],['2026-01-31',2,'2026-03-31'],['2026-12-31',3,'2027-03-31']])assert.equal(C.irpMaturityDay(start,n),end);
+ for(const n of ['',0,-1,1.5,601])assert.equal(C.irpMaturityDay('2026-09-01',n),'');assert.equal(C.irpMaturityDay('2026-02-30',12),'');
+});
+test('IRP period calculation persists and existing explicit maturity remains unchanged',()=>{
+ const old=C.cleanIrpHolding({id:'old',kind:'fixed',principal:'30000',rate:'3.35',start:'2026-09-01',end:'2027-08-30',value:'30545'});assert.equal(old.termMonths,'');assert.equal(old.end,'2027-08-30');
+ const p=C.cleanIrpHolding({...old,termMonths:'12'});assert.equal(p.end,'2027-09-01');assert.equal(p.termMonths,'12');assert.equal(C.cleanIrpHolding({...p,start:'2026-01-31'}).end,'2027-01-31');assert.equal(C.cleanIrpHolding({...p,start:''}).end,'');assert.equal(C.cleanIrpHolding({...p,termMonths:'',end:'2027-09-02'}).end,'2027-09-02');
+ assert.throws(()=>C.cleanIrpHolding({...p,termMonths:'1.5'}));assert.throws(()=>C.cleanIrpHolding({...p,termMonths:'601'}));assert.equal(C.cleanIrpHolding(JSON.parse(JSON.stringify(p))).end,'2027-09-01');
+ const m=C.irpFixedMetric(p,Date.parse('2027-09-02T00:00:00+09:00'));assert.equal(m.total,31005);assert.equal(m.velocity,0);
+});
