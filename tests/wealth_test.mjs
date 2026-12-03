@@ -37,3 +37,20 @@ test('v1.5 excludes general assets, identifies incomplete holdings and aggregate
 test('v1.5 mixed currencies and no FX preserve known USD values',()=>{const a=C.cleanPosition({...C.newV20Position('CASH','usd'),price:1000}),b=C.cleanPosition({...C.newV20Position('CASH','krw'),currency:'KRW',price:1400000}),f=C.normalizeFeed(sample(),now),s=C.summary([a,b],f,'',{}),p=C.v20Portfolio([a,b],s.rows,f,'');assert.equal(p.cash,2000);assert.equal(p.total,2000);assert.equal(p.holdings.length,1);const q=C.v20Portfolio([a,b],C.summary([a,b],null,'',{}).rows,null,'');assert.equal(q.total,1000);assert.equal(q.missing,1);assert.equal(q.cashMissing,1);});
 
 test('backup supports four and six character passwords, retains old long password compatibility',async()=>{const data={positions:[stock()]};assert.equal(C.MIN_BACKUP_PASSWORD_LENGTH,4);for(const pw of ['0123','123456','old long password']){const x=await C.encrypt(data,pw);assert.equal(x.kdf,'PBKDF2-SHA256-600000');assert.equal(x.version,1);assert.deepEqual(await C.decrypt(x,pw),data);await assert.rejects(C.decrypt(x,'incorrect'));}for(const pw of ['','1','12','123'])await assert.rejects(C.encrypt(data,pw),/4자/);});
+
+test('direct IRP deposit accrues KST actual days at simple annual rate and stops at maturity',()=>{
+ const p=C.cleanIrpHolding({id:'fixed',kind:'fixed',account:'Test IRP',principal:'30000',rate:'3.35',start:'2026-01-01',end:'2027-01-01',value:'30545'});
+ const t=Date.parse('2026-07-02T00:00:00+09:00'),m=C.irpFixedMetric(p,t);
+ assert.ok(Math.abs(m.earned-30000*.0335*182/365)<1e-8);assert.ok(Math.abs(m.maturity-31005)<1e-8);assert.equal(m.today,0);assert.equal(m.status,'운용 중');
+ const next=C.irpFixedMetric(p,t+1000);assert.ok(next.total>m.total);assert.ok(Math.abs(next.today-next.velocity)<1e-8);
+ const after=C.irpFixedMetric(p,Date.parse('2027-04-01T00:00:00+09:00'));assert.equal(after.velocity,0);assert.equal(after.total,31005);assert.equal(after.status,'만기 도달');
+ const before=C.irpFixedMetric(p,Date.parse('2025-12-31T23:59:59+09:00'));assert.equal(before.total,0);assert.equal(before.earned,0);assert.equal(before.status,'가입 예정');
+});
+test('old IRP fixed value preserved until terms entered, then never added twice',()=>{
+ const p=C.cleanIrpHolding({id:'old',kind:'fixed',principal:'30000',rate:'3.35',value:'30545',day:'2026-12-03'});
+ assert.equal(p.start,'');assert.equal(p.end,'');const old=C.irpSummary([p],now);assert.equal(old.value,30545);assert.equal(old.fixedLegacyCount,1);assert.equal(old.fixedLiveCount,0);
+ const next=C.cleanIrpHolding({...p,start:'2025-01-01',end:'2026-01-01'}),s=C.summary([],null,'',{assets:100000,irpAssets:20000},[],[next]);assert.equal(s.irp.value,31005);assert.equal(s.irp.profit,1005);assert.equal(s.assets,131005);assert.equal(s.irp.fixedLiveCount,1);assert.equal(s.irp.fixedLegacyCount,0);assert.equal(next.value,'30545');
+});
+test('new fixed IRP with incomplete or reversed dates remains unknown; zero rate valid',()=>{
+ const p=C.cleanIrpHolding({id:'new',kind:'fixed',principal:'100000',rate:'0',start:'2026-01-01'});assert.equal(C.irpSummary([p],now).missing,1);assert.equal(C.irpFixedMetric({...p,end:'2025-01-01'},now),null);assert.equal(C.irpSummary([{...p,end:'2025-01-01',value:'100000'}],now).missing,1);const s=C.irpSummary([{...p,end:'2027-01-01'}],now);assert.equal(s.value,100000);assert.equal(s.profit,0);assert.equal(s.rows[0].live.velocity,0);assert.throws(()=>C.cleanIrpHolding({...p,start:'2026-02-30'}));
+});
