@@ -1,1 +1,1 @@
-{"name":"robust-wealth-pages","version":"1.3.0","private":true,"scripts":{"test":"node --test tests/*.cjs tests/*.mjs"}}
+{"name":"robust-wealth-pages","version":"1.4.0","private":true,"scripts":{"test":"node --test tests/*.cjs tests/*.mjs"}}
