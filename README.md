@@ -1,4 +1,4 @@
-# ROBUST WEALTH v1.4 — GitHub Pages Edition
+# ROBUST WEALTH v1.6 — GitHub Pages Edition
 
 기존 RATEPICK 및 ROBUST V20의 공개 결과만 읽는 독립 종합 자산관리 사이트. Cloudflare, 별도 서버, API 인증키, GitHub Actions 추가 설정은 필요하지 않습니다. 기존 두 프로젝트와 V20 엔진 및 안드로이드 앱은 변경하지 않습니다.
 
@@ -27,3 +27,9 @@
 
 ## v1.4
 V20 계좌 전체 순투입원금, 평가액, 누적 손익 및 단순 누적 수익률을 개별 ETF 손익과 분리합니다. 자세한 사항은 UPDATE_v1.4.md를 참조하세요.
+
+## v1.5
+V20 포트폴리오를 현재 보유 평가액, 현금, ETF 평가손익과 종목별 구성으로 간소화했습니다. 최초 투자금과 입출금 결산 UI는 제거하되 이전 백업 데이터는 유지합니다. 자세한 내용은 UPDATE_v1.5.md 참고.
+
+## v1.6
+금액·수량의 천 단위 쉼표 표시 및 기존 대출 LIVE 디자인과 일치하는 V20 포트폴리오. 자세한 내용은 UPDATE_v1.6.md 참고.
