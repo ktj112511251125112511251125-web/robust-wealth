@@ -1,2 +1,26 @@
-# robust-wealth
-ROBUST Personal Wealth Management
+# ROBUST WEALTH v1.0 — GitHub Pages Edition
+
+기존 RATEPICK 및 ROBUST V20의 공개 결과만 읽는 독립 종합 자산관리 사이트. Cloudflare, 별도 서버, API 인증키, GitHub Actions 추가 설정은 필요하지 않습니다. 기존 두 프로젝트와 V20 엔진 및 안드로이드 앱은 변경하지 않습니다.
+
+## 1. 배포 (GitHub Free 기준)
+1. 신규 `robust-wealth` 저장소에 민감한 소스/개인정보/인증키가 없는지 먼저 확인하세요. 이 ZIP에는 실제 개인 자산 데이터와 V20 핵심 엔진이 없습니다. 기존 엔진 저장소는 Private 상태를 유지합니다.
+2. `robust-wealth` > Settings > General > Danger Zone > Change repository visibility > Make public. 신규 저장소만 Public으로 변경하세요. 이전 Cloudflare 전용 패키지를 이미 업로드했다면 새 패키지로 교체하고 공개 전 비밀정보가 커밋된 적이 없는지 확인하세요.
+3. 이 ZIP을 풀고 저장소 루트에 `docs/`, `tests/`, `package.json`, `README.md`, `.gitignore`를 올리고 Commit changes. 브라우저에서 숨김 파일이 누락될 수 있습니다. `docs/.nojekyll`은 빈 파일이며 선택적으로 직접 추가 가능합니다. ZIP 자체는 업로드하지 마세요.
+4. Settings > Pages > Build and deployment > Source: Deploy from a branch > Branch: main > Folder: /docs > Save.
+5. Pages의 배포가 성공하면 Settings > Pages의 Visit site 버튼으로 접속하세요. 예상 주소: https://ktj112511251125112511251125-web.github.io/robust-wealth/ . HTTPS를 사용하세요.
+6. V20 및 공시금리 조회와 개인 저장/복원을 가상 금액으로 확인한 뒤 실제 자료를 등록하세요.
+
+## 2. 개인 데이터 및 보안
+- 공개 Pages에는 로그인 인증이 없습니다. 주소를 공유하지 않아도 다른 사람이 발견하고 접속할 수 있습니다. noindex는 검색엔진에 대한 요청일 뿐 접근 제한이 아닙니다.
+- 본 프로그램은 개인 자산정보를 브라우저 localStorage에 보관하고 원격 서버로 업로드하지 않습니다. 기존 RATEPICK 저장 키와 분리하여 서로의 데이터를 실수로 덮어쓰지 않도록 했습니다. 동일 github.io 도메인의 다른 프로젝트는 동일 출처이므로 저장 키 분리는 보안 경계가 아닙니다. 신뢰할 수 없는 스크립트가 같은 출처에서 실행되면 저장값에 접근할 수 있습니다. 로컬 데이터 자체도 암호화되어 있지 않으므로 공유 PC 사용을 피하세요.
+- 기존 RATEPICK에서 개인 데이터 백업(JSON)을 내려받고 신규 사이트 상단의 불러오기를 이용하면 금융상품 및 대출을 이전할 수 있습니다. 자동으로 가져오지는 않습니다. 원본 RATEPICK 데이터는 변경하지 않습니다.
+- 암호화 저장(AES-GCM/PBKDF2)을 이용하여 암호화 백업을 다운로드하세요. 암호를 잊으면 복구할 수 없습니다. 개인 백업, 계좌 정보, API 키를 GitHub에 올리지 마세요. PC 간 자동 동기화는 지원하지 않습니다.
+- 서버 로그인 및 Cloudflare 인증은 Pages 버전에서 제거했습니다. 카드 사용내역, 실제 계좌 연동, 자동 주문은 지원하지 않습니다.
+
+## 3. 연동 및 기능
+- V20: `https://raw.githubusercontent.com/ktj112511251125112511251125-web/robust-v20-app-data/main/latest.json`을 1분마다 조회(화면 활성화 중). 신호가 임시/만료/오류이면 안내를 보류하고 마지막 확인 시세를 구분 표시합니다. QQQ/QLD/TQQQ 및 환율은 해당 피드의 갱신 기준입니다.
+- 금리: 기존 RATEPICK Pages의 `/ratepick/data/rates.json`을 조회하며 실패 시 공개 raw 파일을 시도합니다. 기존 자동 수집 작업을 활용하므로 신규 저장소에는 수집용 키나 스케줄이 필요하지 않습니다. 두 upstream이 정상적으로 갱신되어야 최신 값이 표시됩니다.
+- 예금/적금/퇴직연금, 중도상환/한도대출, 투자 평가, 현금, 부동산, 임대보증금 및 월세 순수입, 누적 이자와 원리금, 순자산 수동 기록, 암호화 백업 등 기존 v1.0 기능을 유지합니다. 기타 종목과 부동산 평가가격은 직접 입력합니다. 금액은 추정치이며 실제 납부/평가액과 다를 수 있습니다.
+
+## 4. 검증
+Node.js 22에서 `npm test` 63개 통과. 가상 신호/금리로 인메모리 Chromium PC/모바일 화면 검증(투자평가, 신호 만료, 임대보증금 및 공실 처리, 순자산 기록). 실제 GitHub Pages URL 탐색은 실행 환경 정책으로 차단되었으므로 새 사이트 배포와 실데이터 네트워크 연결은 배포 후 확인해야 합니다. 독립적인 보안 감사는 실시하지 않았습니다.
